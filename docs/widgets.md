@@ -1,51 +1,224 @@
-# Widgets – Funktionsweise & Hinweise
+# Widgets – Funktionsweise, Relay & wichtige Hinweise
 
-Widgets ermöglichen es, ausgewählte ioBroker-Datenpunkte direkt auf dem Home-Screen anzuzeigen – ohne die App öffnen zu müssen.  
-Je nach Plattform (iOS / Android) unterscheiden sich Funktionsweise und Konfigurationsmöglichkeiten leicht.
+Widgets zeigen ausgewählte ioBroker-Datenpunkte direkt auf dem Home-Screen an, ohne dass die App geöffnet werden muss.
+Je nach Plattform unterscheiden sich Darstellung und Konfiguration leicht.
 
----
-
-## Aktuelle Einschränkungen (IOB Widgets v1)
-
-- iOS: **1 Widget pro Größe**
-- Android: **1 einzelnes Widget**
-- Widget-Konfiguration ist **lokal auf dem Gerät gespeichert**
-- Die Aktualisierungsfrequenz kann **nicht garantiert** werden
-- Aktualisierungen erfolgen **nur**, wenn ioBroker lokal erreichbar ist
-
-Diese Einschränkungen sind technisch bedingt und werden – wo möglich – in zukünftigen Versionen weiter verbessert.
-
-## Geplante Erweiterung (IOB Widgets v2)
-
-- Datenpunkte, die in Widgets konfiguriert sind, sollen im User Account hinterlegt werden
-- Geräte, die sich im lokalen Netzwerk von ioBroker befinden (zB. Smarthome Tablet) aktualisieren die Datenpunkte im User Account
-- Das Widget am Smartphone lädt die neuesten Werte aus dem User Account, wenn ioBroker lokal nicht erreichbar ist
-- Dadurch könnten auch unterwegs (außerhalb des Heimnetzwerks) die Daten im Widget aktualisiert werden
-
-### Hinweis zur geplanten v2
-
-Für die Umsetzung eines solchen Relay Caches über den IOB User Account ist noch eine umfassende Erweiterung erforderlich. Diese ist für das erste Halbjahr 2026 eingeplant, ich bitte euch daher, bis zur Umsetzung dieser Erweiterung von separaten Issues zu Widget-Updates außerhalb des Heimnetzwerks abzusehen.
+Seit der aktuellen Widget-Version gibt es zusätzlich ein **Widget Relay** mit **Cloud-Fallback**. Damit können Widgets auch dann aktuellere Werte erhalten, wenn das Gerät selbst **nicht im Heimnetzwerk** ist und den ioBroker **nicht direkt erreichen** kann.
 
 ---
 
-## Widget-Konfiguration in der App
+## Kurz erklärt
 
-Die Widget-Einstellungen findest du in der App im Dashboard-Menü unter **„Widgets“**.
+- Widgets werden **pro Gerät lokal** konfiguriert
+- Die Widget-Auswahl gehört immer zur **aktuell ausgewählten Konfiguration** auf diesem Gerät
+- Die Anzeige im Widget wird weiterhin **lokal in der App zusammengesetzt**
+- Für eingeloggte User mit **aktivem Pro-Abo** kann die App die benötigten Widget-Datenpunkte zusätzlich im IOB Account registrieren
+- Ein Gerät im Heimnetzwerk kann als **Widget Relay** arbeiten und aktuelle Widget-Werte in den IOB Account hochladen
+- Andere Geräte können diese Werte als **Fallback** verwenden, wenn der ioBroker unterwegs nicht erreichbar ist
+- Entscheidend für Relay ist neben dem **gleichen User Account** auch die **gleiche ioBroker-Instanz**
+- Wie bisher sind Widgets Teil des IOB PRO-Abos
 
-Dort legst du fest:
-- **welche Datenpunkte** im Widget angezeigt werden
-- **in welcher Reihenfolge** sie erscheinen
-- **für welche Widget-Größe** sie gelten
+Das Ziel ist nicht, das Widget vollständig aus der Cloud zu betreiben, sondern einen **privaten Zwischenspeicher pro User** bereitzustellen.
 
-Die Konfiguration ist **geräteabhängig** und wird aktuell **nicht synchronisiert**.
+Damit die Zuordnung korrekt funktioniert, liest die App von jeder verbundenen ioBroker-Instanz eine **eindeutige Instanz-ID** aus.
+Über diese ID kann die App sauber unterscheiden, zu **welcher ioBroker-Instanz** eine Widget-Konfiguration oder ein Relay-Wert gehört.
+Dadurch ist sichergestellt, dass Relay-Werte nur dann genutzt werden, wenn sie nicht nur vom **gleichen User Account**, sondern auch von der **gleichen ioBroker-Instanz** stammen.
 
-Du kannst in den Widget-Einstellungen die Reihenfolge der ausgewählten Datenpunkte per Drag&Drop ändern. Auf iOS Geräten kannst du zudem einen ausgewählten Datenpunkt aus der Konfiguration einer Widget-Größe in eine andere kopieren.
+---
+
+## Voraussetzungen für Widgets, Relay und Cloud-Fallback
+
+Die Nutzung von Widgets ist grundsätzlich nur möglich, wenn:
+
+- du in der App **eingeloggt** bist
+- auf dem Account ein **aktives Pro-Abo** vorhanden ist
+
+Zusätzlich steht die Relay-Funktion nur zur Verfügung, wenn **alle** folgenden Punkte erfüllt sind:
+
+- auf dem Account ist ein **aktives Pro-Abo**
+- das Relay-Gerät kann den ioBroker **im lokalen Netzwerk** erreichen
+- auf mindestens einem Gerät sind **Widgets konfiguriert**
+
+---
+
+## Was genau macht das Widget Relay?
+
+Das Widget Relay ist für Geräte gedacht, die zuhause dauerhaft oder regelmäßig laufen, zum Beispiel:
+
+- ein Smarthome-Tablet an der Wand
+- ein iPad auf einer Docking-Station
+- ein Android-Tablet im Wohnzimmer
+
+Wenn auf so einem Gerät **Widget Relay** aktiviert ist, arbeitet es für die **aktuell ausgewählte Konfiguration** dieses Geräts wie folgt:
+
+1. Die App meldet an den IOB Account, welche Datenpunkte von Widgets deiner Geräte für diese Konfiguration benötigt werden.
+2. Das Relay-Gerät lädt diese Liste regelmäßig.
+3. Das Relay-Gerät liest die aktuellen Werte direkt vom ioBroker.
+4. Diese Werte werden in deinem IOB Account als letzter bekannter Stand gespeichert.
+
+Dadurch steht für dieselbe Konfiguration ein aktueller Wertestand bereit, den andere Geräte nutzen können.
+
+Wichtig für das Verständnis:
+
+- Relay funktioniert nicht deshalb, weil auf beiden Geräten „dasselbe Dashboard“ aktiv ist
+- entscheidend ist, dass beide Geräte mit **demselben IOB Mobile Account** angemeldet sind
+- zusätzlich müssen die Widget-Datenpunkte auf beiden Geräten derselben **ioBroker-Instanz** zugeordnet sein
+
+Das bedeutet:
+
+- auf dem Relay-Gerät kann ein ganz anderes Dashboard geöffnet oder konfiguriert sein als auf dem Smartphone
+- die Dashboards müssen nicht identisch sein
+- die Relay-Werte funktionieren trotzdem, solange die benötigten Widget-Datenpunkte zur **gleichen ioBroker-Instanz** gehören
+
+Wichtig:
+
+- Ein Relay arbeitet **nicht global für alle lokalen Konfigurationen**, sondern nur für die **derzeit ausgewählte Konfiguration** auf diesem Gerät.
+- Mehrere Relay-Geräte dürfen parallel aktiv sein.
+- Es gibt **keine Ablaufzeit (TTL)** für relaye-te Werte. Der letzte bekannte Relay-Wert bleibt als Fallback verwendbar.
+
+---
+
+## Was passiert unterwegs außerhalb des Heimnetzwerks?
+
+Wenn ein Widget aktualisiert werden soll, versucht die App zuerst immer den **direkten Zugriff auf den ioBroker**.
+
+### Fall 1: ioBroker ist erreichbar
+
+Dann gilt wie bisher:
+
+- der Wert wird direkt vom ioBroker geladen
+- dieser direkte Wert hat immer Vorrang
+- das Widget zeigt den lokal frisch geladenen Stand
+
+### Fall 2: ioBroker ist nicht erreichbar
+
+Dann prüft die App, ob ein Cloud-Fallback möglich ist:
+
+- Login vorhanden
+- Pro-Abo aktiv
+- für diese Konfiguration wurden bereits Relay-Werte in den IOB Account geschrieben
+
+Wenn dort ein neuerer Wert vorhanden ist als lokal gespeichert, wird dieser übernommen und im Widget angezeigt.
+
+Das bedeutet:
+
+- dein Smartphone kann unterwegs ein aktuelleres Widget anzeigen
+- obwohl dieses Gerät den ioBroker gerade nicht direkt erreichen kann
+- vorausgesetzt, zuhause läuft ein Relay-Gerät, das die Werte regelmäßig aktualisiert
+
+Auch hier gilt:
+
+- das Relay-Gerät muss nicht dasselbe Dashboard nutzen wie das Widget-Gerät
+- entscheidend ist nur, dass beide Geräte derselben **ioBroker-Instanz** zugeordnet sind
+
+---
+
+## So aktivierst du Widget Relay
+
+### Schritt 1: Widgets wie gewohnt konfigurieren
+
+Widgets sind ein **Pro-Feature**. Die folgenden Schritte sind daher nur möglich, wenn du eingeloggt bist und ein aktives Pro-Abo hast.
+
+Öffne in der App:
+
+**Dashboard → Widgets**
+
+Dort wählst du die Datenpunkte aus, die im Widget angezeigt werden sollen.
+
+Wichtig:
+
+- die Widget-Konfiguration bleibt **lokal auf dem jeweiligen Gerät**
+- jedes Gerät kann seine **eigene Widget-Auswahl** haben
+- die Auswahl gilt immer für die **aktuell ausgewählte Konfiguration** dieses Geräts
+
+### Schritt 2: Auf dem Relay-Gerät mit deinem Account anmelden
+
+Das Gerät, das als Relay dienen soll, muss:
+
+- mit **demselben IOB Mobile Account** angemeldet sein
+- ein **aktives Pro-Abo** auf diesem Account haben
+- den ioBroker im Heimnetzwerk erreichen können
+- dieselbe **ioBroker-Instanz** nutzen wie das Gerät, dessen Widget später die Relay-Werte verwenden soll
+
+### Schritt 3: Widget Relay einschalten
+
+Öffne auf dem gewünschten Relay-Gerät:
+
+**Dashboard → Einstellungen**
+
+Dort findest du den Bereich:
+
+**Widget Relay**
+
+Aktiviere dort die Option:
+
+**„Widget Relay“**
+
+Bedeutung dieser Option:
+
+- dieses Gerät aktualisiert Widget-Werte für andere Geräte in deinem IOB Account
+
+### Schritt 4: App geöffnet lassen
+
+Damit das Relay möglichst zuverlässig arbeitet:
+
+- die App nicht komplett per Multitasking „wegwischen“
+- das Gerät möglichst regelmäßig mit aktiver App verwenden oder stationär laufen lassen
+- idealerweise ein Gerät verwenden, das zuhause häufig aktiv ist
+
+Zusätzlich zur normalen Hintergrund-Aktualisierung läuft bei aktivem Relay auch ein **Foreground-Timer alle 5 Minuten**, solange die App im Vordergrund geöffnet ist.
+
+---
+
+## Wann werden Relay-Werte aktualisiert?
+
+Bei aktiviertem Widget Relay gibt es zwei typische Wege:
+
+### Im Hintergrund
+
+Ähnlich wie bei den normalen Widget-Updates kann die App über Hintergrund-Tasks aktiv werden.
+
+Dabei gilt:
+
+- die tatsächliche Häufigkeit wird weiterhin vom Betriebssystem beeinflusst
+- iOS und Android können Hintergrundläufe verzögern oder auslassen
+
+### Im Vordergrund
+
+Wenn die App geöffnet ist und Widget Relay aktiviert ist:
+
+- läuft zusätzlich ein Timer
+- dieser stößt alle **5 Minuten** eine Relay-Aktualisierung an
+
+Das ist besonders für stationäre Geräte sinnvoll, damit unterwegs möglichst aktuelle Werte zur Verfügung stehen.
+
+---
+
+## Registrierung der Widget-Datenpunkte
+
+Sobald du Widget-Einstellungen änderst, berechnet die App neu, welche Datenpunkte für Widgets auf diesem Gerät benötigt werden.
+
+Diese Information wird im IOB Account hinterlegt.
+
+Außerdem gibt es eine automatische Nachregistrierung:
+
+- beim App-Start
+- beim Wiederaufnehmen der App
+
+Das ist wichtig für bestehende Installationen:
+
+- wenn du bereits Widgets eingerichtet hattest und dann auf eine Version mit Relay aktualisierst,
+- werden diese vorhandenen Widget-Konfigurationen nachträglich registriert,
+- sobald die App wieder gestartet wird und die Konfiguration sauber geladen werden kann.
+
+Falls dafür die interne ioBroker-Instanz-ID noch nicht bekannt ist, wird sie bei erreichbarem ioBroker automatisch nachgeladen.
 
 ---
 
 ## iOS Widgets
 
 ### Verfügbare Widget-Größen
+
 Unter iOS gibt es **drei feste Widget-Größen**:
 
 | Widget-Größe | Anzahl Datenpunkte |
@@ -57,72 +230,87 @@ Unter iOS gibt es **drei feste Widget-Größen**:
 Für **jede Größe** kann eine eigene Auswahl an Datenpunkten hinterlegt werden.
 
 ### Anzeige-Logik
-- Das **kleine Widget** zeigt genau **einen** Datenpunkt
-- Das **mittlere Widget** zeigt bis zu **vier** Datenpunkte
-- Das **große Widget** zeigt bis zu **acht** Datenpunkte
-- Sind weniger Datenpunkte konfiguriert als Platz vorhanden ist, werden nur diese angezeigt
 
-Aktuell gibt es **genau ein Widget pro Größe** (ein kleines, ein mittleres, ein großes).
+- das **kleine Widget** zeigt genau **einen** Datenpunkt
+- das **mittlere Widget** zeigt bis zu **vier** Datenpunkte
+- das **große Widget** zeigt bis zu **acht** Datenpunkte
+- sind weniger Datenpunkte konfiguriert als Platz vorhanden ist, werden nur diese angezeigt
+
+Aktuell gibt es unter iOS weiterhin **genau ein Widget pro Größe**.
 
 ---
 
 ## Android Widgets
 
 ### Flexible Widget-Größe
+
 Unter Android gibt es **ein einzelnes Widget**, dessen Größe frei verändert werden kann.
 
-- Es können **1–9 Datenpunkte** konfiguriert werden
-- Das Widget passt sich dynamisch an die verfügbare Fläche an (bis zu **3×3 Layout**)
+- es können **1–9 Datenpunkte** konfiguriert werden
+- das Widget passt sich dynamisch an die verfügbare Fläche an
 
-### Anzeige-Logik (wichtig!)
-Die **Reihenfolge der Datenpunkte ist entscheidend**:
+### Anzeige-Logik
 
-- Ist das Widget klein → **nur der erste Datenpunkt** wird angezeigt
-- Wird es größer → die **ersten 2, 3, 4, … Datenpunkte** werden angezeigt
-- Maximal werden **9 Datenpunkte** dargestellt
+Die **Reihenfolge der Datenpunkte** ist unter Android besonders wichtig:
 
-👉 Tipp: Lege die Datenpunkte in der Reihenfolge an, in der sie dir am wichtigsten sind. Die Reihenfolge in der Widget-Konfiguration entspricht exakt der Anzeige-Reihenfolge im Widget.
+- ist das Widget klein, wird **nur der erste Datenpunkt** angezeigt
+- wird es größer, erscheinen die **ersten 2, 3, 4, ... Datenpunkte**
+- maximal werden **9 Datenpunkte** dargestellt
+
+Tipp:
+
+- ordne die Datenpunkte in der Reihenfolge, in der sie dir am wichtigsten sind
 
 ---
 
-## Aktualisierung der Widgets (wichtig zu wissen)
+## Aktualisierung der Widgets
 
-### Grundsätzliches
-Widgets werden **nicht permanent aktualisiert**.  
-Die Aktualisierung hängt stark vom Betriebssystem ab und kann **nicht zuverlässig erzwungen** werden.
+### Grundsätzlich
 
-###Wichtiger Hinweis
-Die App darf nicht komplett beendet werden (AKA "im Multitasking wegwischen"), da sonst die registrierten Hintergrund-Tasks für die Aktualisierung des Widgets mitunter abgebrochen werden und nicht mehr laufen.
+Widgets werden nicht permanent aktualisiert.
+Die tatsächliche Update-Häufigkeit hängt stark vom Betriebssystem ab und kann nicht garantiert werden.
+
+### Wichtiger Hinweis
+
+Die App sollte nicht komplett beendet werden, also nicht im Multitasking „weggewischt“ werden.
+Andernfalls können Hintergrund-Tasks für Widget- und Relay-Aktualisierungen ausbleiben.
 
 ### iOS
-- iOS entscheidet selbst, **wann und wie oft** Widgets aktualisiert werden
-- Hintergrund-Aktualisierungen können **verzögert oder ausgelassen** werden
-- Das ist eine **Systemeinschränkung von iOS** und kein Fehler der App
 
-Es kann daher vorkommen, dass sich Widgets über längere Zeit nicht sichtbar aktualisieren,
-obwohl die App korrekt funktioniert. **Vor allem zum Beginn der Nutzung von Widgets kann es auch bis zu 24 Stunden dauern, bis iOS die Aktualisierungen einreiht.**
+- iOS entscheidet selbst, wann Widgets und Hintergrund-Tasks laufen
+- Aktualisierungen können verzögert oder ausgelassen werden
+- vor allem zu Beginn kann es dauern, bis iOS die Aktualisierung regelmäßig einplant
+- Verzögerungen bei der Hintergrundaktualisierung sind eine **Systemeinschränkung von iOS** und kein Fehler der App
+- auf dem iPhone kann ein aktivierter **Datensparmodus** (Low Data Mode) bei Mobilfunk Hintergrundaktualisierungen verhindern oder stark einschränken
+- wenn Widgets unterwegs über Mobilfunk nicht aktualisieren, prüfe daher in den Einstellungen der verwendeten SIM/eSIM, ob der **Datensparmodus deaktiviert** ist
 
-**Was hilft:**
-- Beim Öffnen oder Wiederaufnehmen der App werden die Widget-Daten aktualisiert
-- Widgets zeigen immer den **zuletzt erfolgreich geladenen Stand**
-- Ein Zeitstempel im Widget zeigt, wann die Daten zuletzt aktualisiert wurden
+Es kann daher vorkommen, dass sich Widgets (vor allem zu Beginn) längere Zeit nicht sichtbar aktualisieren, obwohl die App korrekt arbeitet.
 
 ### Android
-- Android erlaubt häufigere und zuverlässigere Aktualisierungen
-- Trotzdem kann auch hier das System Updates verzögern (z. B. bei Energiesparmodi)
+
+- Android erlaubt häufigere Aktualisierungen
+- trotzdem können Energiesparmodi oder Hersteller-Anpassungen Updates verzögern
 
 ---
 
-## Offline- oder Verbindungsprobleme
+## Was tun, wenn der Cloud-Fallback nicht greift?
 
-- Ist der ioBroker **nicht erreichbar**, wird das Widget **nicht aktualisiert**
-- Bereits geladene Daten bleiben sichtbar
-- Die Widget-Konfiguration geht **nicht verloren**, auch wenn:
-  - die App geschlossen wird
-  - das Dashboard geschlossen wird
-  - der ioBroker vorübergehend nicht erreichbar ist
+Prüfe in dieser Reihenfolge:
 
-Sobald wieder eine Verbindung möglich ist, werden die Widgets wieder automatisch aktualisiert.
+1. Ist auf dem Widget-Gerät ein **Login** vorhanden?
+2. Ist auf dem Account ein **aktives Pro-Abo** vorhanden?
+3. Ist auf einem Gerät im Heimnetz ein **Widget Relay** aktiviert?
+4. Läuft dieses Relay-Gerät regelmäßig mit geöffneter App oder bekommt es Hintergrundläufe?
+5. Sind auf dem Widget-Gerät die gewünschten Datenpunkte in **Dashboard → Widgets** wirklich konfiguriert?
+6. Wurde die App nach Änderungen an Widgets oder Login einmal neu geöffnet?
+7. Ist auf dem iPhone bei Mobilfunk der **Datensparmodus** deaktiviert?
+8. Prüfe bei Bedarf die **Widget Debug Logs**, um zu sehen, ob Hintergrundaktualisierungen zuletzt erfolgreich gelaufen sind.
+
+Wichtig:
+
+- Ohne erfolgreich geschriebenen Relay-Wert gibt es keinen Cloud-Fallback.
+- Der direkte ioBroker-Zugriff hat immer Vorrang.
+- Bereits geladene Widget-Daten bleiben sichtbar, auch wenn gerade kein neues Update möglich ist.
 
 ---
 
@@ -132,6 +320,37 @@ Sobald wieder eine Verbindung möglich ist, werden die Widgets wieder automatisc
 - Die Konfiguration erfolgt in der App unter **Dashboard → Widgets**
 - iOS nutzt feste Größen, Android ein flexibles Layout
 - Die Reihenfolge der Datenpunkte ist besonders unter Android wichtig
-- Die Aktualisierung wird vom Betriebssystem gesteuert und ist nicht erzwingbar
+- Die Widget-Datenpunkte werden im IOB Account registriert
+- Ein Gerät zuhause kann als **Widget Relay** arbeiten
+- Relay-Werte werden genutzt, wenn der ioBroker auf dem Widget-Gerät **nicht direkt erreichbar** ist
+- Die Aktivierung erfolgt auf dem Relay-Gerät unter **Dashboard → Einstellungen → Widget Relay**
+- Für möglichst aktuelle Werte ist ein stationäres Gerät mit regelmäßig geöffneter App ideal
+- Die Aktualisierung im Hintergrund wird vom Betriebssystem gesteuert und ist nicht erzwingbar
 
-Widgets sind für **schnelle Statusübersichten** gedacht – nicht als Ersatz für das vollständige Dashboard.
+Widgets sind für **schnelle Statusübersichten** gedacht, nicht als Ersatz für das vollständige Dashboard, können mit Widget Relay aber nun auch **außerhalb des Heimnetzwerks** deutlich sinnvoller genutzt werden.
+
+---
+
+## Support
+
+Wenn Widgets oder Relay nicht wie erwartet funktionieren, prüfe bitte zuerst die **Widget Debug Logs** in der App.
+
+Du findest sie hier:
+
+**Dashboard → Widgets → Log-Icon rechts oben**
+
+Dort ist nachvollziehbar, ob und wann Hintergrundaktualisierungen gelaufen sind und ob dabei direkte Updates oder Relay-Updates verwendet wurden.
+
+Wenn du einen Fehler melden möchtest, erstelle bitte ein **Issue auf GitHub** und gib unbedingt einen **Screenshot der Widget Debug Logs** mit dazu.
+
+Zusätzlich sollte dein Issue das Setup möglichst genau beschreiben, zum Beispiel:
+
+- welches Gerät als **Relay-Gerät** verwendet wird
+- welches Gerät die Widgets **unterwegs** anzeigt
+- ob das Relay-Gerät die App durchgehend geöffnet hat (zB. stationär genutztes Smarthome Tablet)
+- ob das Widget-Gerät über **Mobilfunk** oder **WLAN** online war
+- ob auf dem iPhone der **Datensparmodus** deaktiviert ist
+- ob beide Geräte mit dem **gleichen IOB Mobile Account** angemeldet sind
+- ob beide Geräte derselben **ioBroker-Instanz** zugeordnet sind
+
+Je genauer diese Angaben sind, desto besser lässt sich nachvollziehen, warum ein Widget oder Relay-Update nicht wie erwartet funktioniert hat.
