@@ -2,6 +2,12 @@
 
 Ein Dashboard in IOB Mobile ist simpel aufgebaut, du erstellst Seiten, wählst dann Datenpunkte aus deinem ioBroker und weist diese jeweils einer Seite zu. Um dein Dashboard zu konfigurieren öffne das Drawer Menü links und klicke auf Einstellungen, alternativ kannst du auch im Dashboard rechts oben auf das Einstellungs-Icon klicken. Dieses öffnet die Einstellungen und filtert die Datenpunkte bereits nach der aktuell angezeigten Seite.
 
+### FREE, Local PRO und PRO
+
+In **FREE** stehen eine Konfiguration, bis zu **drei Hauptseiten ohne Unterseiten** und **20 Datenpunkte** zur Verfügung. **Local PRO** und **PRO** heben diese lokalen Grenzen auf und enthalten alle Datenpunkt-Typen, einschließlich Kamera-Streams, Mediensteuerung und aWATTar.
+
+Die in diesem Artikel beschriebenen Dashboard-Kacheln und Fullscreen-Inhalte sind von **Homescreen-Widgets** außerhalb der App zu unterscheiden. Homescreen-Widgets benötigen PRO und sind nicht in Local PRO enthalten. Die Details findest du unter [PRO & Käufe](./iob-pro) und [Widgets](./widgets).
+
 ### Ablauf
 
 Der Ablauf um dein Dashboard zu erstellen ist simpel:
@@ -121,7 +127,9 @@ Die Reihenfolge der Datenpunkte konnte früher per langem Tippen mit Drag & Drop
 
 ### Schritt 3: Dashboard ansehen
 
-Wenn du Seiten erstellt und deine ersten Datenpunkte hinzugefügt hast, verlasse die Einstellungen per Klick auf das Zurück-Icon links oben. Wenn du etwas geändert hast und mit einem IOB Mobile Account angemeldet bist, wirst du gefragt ob du deine gesamte App-Konfiguration im Account sichern möchtest. Du kommst direkt zum Dashboard mit deinen Seiten und Datenpunkten.
+Wenn du Seiten erstellt und deine ersten Datenpunkte hinzugefügt hast, verlasse die Einstellungen per Klick auf das Zurück-Icon links oben. Wenn du etwas geändert hast, einen gültigen PRO-Zugang hast und mit einem IOB Mobile Account angemeldet bist, kann die App die Sicherung deiner gesamten App-Konfiguration im Account anbieten. Ohne Änderungen wird keine neue Sicherung angestoßen.
+
+Mit **Local PRO oder PRO** können Änderungen außerdem automatisch per MQTT in ioBroker gesichert werden, sofern MQTT für die Konfiguration eingerichtet ist. Dafür benötigst du keinen Account. Du kommst anschließend direkt zum Dashboard mit deinen Seiten und Datenpunkten.
 
 <img style="margin: 16px 32px 16px 16px" src="https://github.com/peter9teufel/iobmobile-issues/blob/main/screenshots/framed/12-dashboard_framed.png?raw=true" width="247" height="500">
 
@@ -131,4 +139,4 @@ Wenn du Seiten erstellt und deine ersten Datenpunkte hinzugefügt hast, verlasse
 
 ### Dashboard schließen
 
-Wähle im Drawer Menü `Dashboard schließen` um das aktuelle Dashboard zu schließen und zurück zur Startseite zu gelangen. Wenn du die App öffnest und das zuletzt geöffnete Dashboard nicht erreichbar ist wird dieses automatisch geschlossen.
+Wähle im Drawer Menü `Dashboard schließen`, um das aktuelle Dashboard zu schließen und zurück zur Startseite zu gelangen. Ist das zuletzt verwendete Dashboard beim App-Start nicht erreichbar, zeigt die Startseite einen Hinweis und bietet `Erneut versuchen` an. Deine Konfiguration bleibt gespeichert; nach Wiederherstellung der Verbindung kannst du das Dashboard erneut öffnen.

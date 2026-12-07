@@ -1,19 +1,33 @@
 ## Inhalt
+
 * <a href="./account">IOB Mobile Account</a>
 * <a href="./config">Konfiguration</a>
 * <a href="./dashboard-config">Dashboard konfigurieren</a>
 * <a href="./settings">Einstellungen</a>
 * <a href="./view-options">Darstellungs-Optionen</a>
-* <a href="./iob-pro">IOB Mobile PRO Abo</a>
+* <a href="./iob-pro">FREE, Local PRO und PRO-Abo</a>
+* <a href="./widgets">Homescreen-Widgets und Widget Relay</a>
 * <a href="./thermostat">Datenpunkt Typ Thermostat</a>
 
 ## Erste Schritte
+
 Der Start mit IOB Mobile kurz zusammengefasst:
-* <a href="./account">IOB Mobile Account</a> erstellen und anmelden (optional, bietet jedoch ein paar zusätzliche Funktionen und ein gratis Testzeitraum für das PRO Abo mit allen Funktionen)
+
+* App direkt ohne Registrierung oder Login starten
 * Konfiguration erstellen, um die App mit deinem ioBroker zu verbinden
 * Seiten erstellen
 * Datenpunkte auswählen und konfigurieren
 * Dashboard ansehen und über die Darstellungsoptionen Sortierung und Gliederung verfeinern
+
+### Welches Paket passt zu dir?
+
+* **FREE:** kostenlos mit einer Konfiguration, bis zu drei Hauptseiten und 20 Datenpunkten. Keine Unterseiten.
+* **Local PRO:** alle lokalen Premium-Funktionen als Einmalkauf, einschließlich MQTT-/ioBroker-Backup und Restore. Ohne IOB-Mobile-Account; keine Homescreen-Widgets oder Cloud-Funktionen.
+* **IOB Mobile PRO:** monatliches Abo mit allen Local-PRO-Funktionen und Homescreen-Widgets. Mit optionalem Account zusätzlich Widget Relay mit Cloud-Fallback, Cloud-Backups und accountbasierte plattformübergreifende PRO-Nutzung.
+
+Unter **PRO & Käufe** kannst du die Pakete vergleichen, deinen aktuellen Zugang sehen und Käufe wiederherstellen. Einen neuen <a href="./account">IOB Mobile Account</a> kannst du nach dem Kauf oder der Wiederherstellung eines PRO-Abos anlegen. Bestehende Accounts lassen sich dort gezielt anmelden, um vorhandene PRO-Berechtigungen zu laden.
+
+Die Hilfe beschreibt den Stand ab Version **2.0.0**. Eine neue Registrierung wird nicht mehr mit einem kostenlosen PRO-Test beworben. Bereits gewährte Testphasen bleiben bis zum angezeigten Ablauf mit vollem PRO-Umfang gültig.
 
 Wichtig ist, dass der SimpleAPI und der SocketIO Adapter in deiner ioBroker Instanz installiert und gestartet sind. Achte außerdem darauf, bei der Konfiguration der App die IP Adresse oder URL zu deiner Instanz
 ohne http:// bzw. https:// und ohne Port (also zB. 192.168.1.200 und nicht 192.168.1.200:8081) anzugeben, Protokoll und benötigte Ports ergänzt die App.
