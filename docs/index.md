@@ -29,8 +29,11 @@ Unter **PRO & Käufe** kannst du die Pakete vergleichen, deinen aktuellen Zugang
 
 Die Hilfe beschreibt den Stand ab Version **2.0.0**. Eine neue Registrierung wird nicht mehr mit einem kostenlosen PRO-Test beworben. Bereits gewährte Testphasen bleiben bis zum angezeigten Ablauf mit vollem PRO-Umfang gültig.
 
-Wichtig ist, dass der SimpleAPI und der SocketIO Adapter in deiner ioBroker Instanz installiert und gestartet sind. Achte außerdem darauf, bei der Konfiguration der App die IP Adresse oder URL zu deiner Instanz
-ohne http:// bzw. https:// und ohne Port (also zB. 192.168.1.200 und nicht 192.168.1.200:8081) anzugeben, Protokoll und benötigte Ports ergänzt die App.
+Für die Verbindung brauchst du **SimpleAPI** sowie einen Server für Live-Daten: **Native WebSocket** über den WS-Adapter oder den Web-Adapter mit aktiviertem internem WebSocket-Server. Für vorhandene Socket.IO-Installationen bleibt **Socket.IO (Legacy)** verfügbar. Web 10 benötigt Native WebSocket.
+
+Neue Konfigurationen wählen Native WebSocket vor; vorhandene Profile behalten ihr bisheriges Protokoll. Trage den zum gewählten Server passenden Live-Port selbst ein. Ein Protokollwechsel ändert eingetragene Ports nicht automatisch.
+
+Gib als Host nur die IP-Adresse oder den Hostnamen an, ohne `http://`, `https://`, Port oder Pfad, zum Beispiel `192.168.1.200` oder `iobroker.local`. Einzelheiten zu Ports, Authentifizierung, HTTPS/WSS und zum Umstellen einer bestehenden Konfiguration findest du unter <a href="./config">Konfiguration</a>.
 
 ## Fragen, Wünsche oder Probleme?
 Für Fragen oder auch wenn du einen Fehler in der App entdeckts hast oder einen Wunsch für eine Erweiterung hast... hier auf Github bist du dafür goldrichtig. Eröffne jederzeit gerne ein Ticket und es
