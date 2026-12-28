@@ -76,7 +76,7 @@ Die Größe bestimmt wie viel Platz die Karte des Datenpunktes einnimmt, für ei
 - `Kamera Stream`: hinterlege in einem Datenpunkt die URL zu deinem Kamerastream und wähle diesen Datenpunkt mit Typ Kamera Stream um den Stream in deinem Dashboard einzubinden. Unterstützt werden MJPEG und RTSP Streams.
 - `Kamera Fullscreen Stream`: wie Kamera Stream, aber wieder mit eigener Seite zur großen Darstellung wie bei Fullscreen HTML.
 - `Text`: für Datenpunkte die Text enthalten, verhält sich ähnlich wie Einzelwert, jedoch wird der Text bis zu einer gewissen Größe runterskaliert um die Darstellung auf der Kachel zu gewährleisten.
-- `Bild`: für Datenpunkte die den relativen Pfad zu einem Bild in ioBroker wie zum Beispiel Wetter-Icons oder eine URL zu einem Bild im Web oder Netzwerk enthalten. Relative Pfade werden über den ioBroker Web-Adapter unter Port `8082` geladen. Bilder können skaliert oder über die ganze Kachel dargestellt werden, der Name kann als Overlay erscheinen.
+- `Bild`: für Datenpunkte die den relativen Pfad zu einem Bild in ioBroker wie zum Beispiel Wetter-Icons oder eine URL zu einem Bild im Web oder Netzwerk enthalten. Relative Pfade werden über den ioBroker Web-Adapter unter Port `8082` geladen. Bilder können skaliert oder über die ganze Kachel dargestellt werden, der Name kann als Overlay erscheinen. Der Datenpunkt kann das Bild auch direkt als Base64-Zeichenkette enthalten. Unterstützt wird auch eine Data-URL mit einem Präfix wie `data:image/png;base64,` gefolgt von den Base64-Daten.
 - `Eigenen Wert schreiben`: schreibt beim Klick der Kachel einen eigenen Wert in den jeweiligen Datenpunkt. Der Wert kann fix hinterlegt oder leer gelassen werden. Es kann entweder ein Wert hinterlegt werden, oder mehrere Werte mit Komma getrennt. Werden mehrere Werte hinterlegt, müssen zusätzlich Namen für die Werte in gleicher Reihenfolge angegeben werden. Beim Klick auf die Kachel wird ein einzelner Wert sofort gesendet, sind mehrere Werte hinterlegt, kommt ein Popup zur Auswahl. Ist der Wert leer, wird dieser beim Klick auf die Kachel eingegeben.
 - `Mehrere Werte`: erlaubt die Anzeige der Werte von mehreren Datenpunkten in einer Kachel, inklusive eigener Namen, Einheiten und optionalem gemeinsamen Kartentitel.
 - `JSON`: liest den JSON-Wert eines Datenpunktes und zeigt Key/Value-Paare an.
@@ -93,7 +93,7 @@ Die Größe bestimmt wie viel Platz die Karte des Datenpunktes einnimmt, für ei
 
 Für manche Typen kann noch ausgewählt werden:
 
-- `Boolean Werte farbig`: Werte von Boolean-Datenpunkten können farbig dargestellt werden, die Farben für `true` und `false` können dabei selbst gewählt werden
+- `Boolean Werte farbig`: Werte von Boolean-Datenpunkten können farbig dargestellt werden, die Farben für `true` und `false` können dabei selbst gewählt werden. Bei `Eigenen Wert schreiben` findest du die Checkbox `On/Off, True/False farbig anzeigen` in den allgemeinen Datenpunkt-Einstellungen. Nach dem Aktivieren kannst du beide Farben auswählen. Je nach Einstellung `Werte anzeigen` wird der angezeigte Boolean-Wert oder das Icon eingefärbt.
 - `Min/Max Werte (Slider)`: enthält der Datenpunkt in ioBroker Min/Max Werte, so werden diese beim Hinzufügen des Datenpunktes geladen. Wurde ein Slider vor dem Hinzufügen dieser Funktion erstellt kann dies über `Default Min/Max Werte wiederherstellen` nachgeholt werden. Definiert der Datenpunkt in ioBroker Min/Max Werte, so müssen die gewählten Min/Max Werte in diesem Bereich liegen.
 - `Zeitpunkt der letzten Änderung anzeigen`: für On/Off, Taster, Einzelwert, Text, Szene, Popup Slider und weitere passende Typen
 - `Werte anzeigen (Slider)`: zeigt zusätzlich den aktuellen Wert des Sliders sowie eine Beschriftung
@@ -114,8 +114,28 @@ Für manche Typen kann noch ausgewählt werden:
 - `LED Weiß` nutzt einen Helligkeitsdatenpunkt und optional einen separaten Farbtemperatur-Datenpunkt
 - beim allgemeinen Rollladentyp gibt es `Stop Datenpunkt`, `Lamellen Datenpunkt (optional)`, `Laufrichtung umkehren` und `Aktuelle Position anzeigen`
 - beim generischen `Thermostat` können zusätzlich Status, Status setzen, Zieltemperatur, Zieltemperatur setzen, Presets und Heizstatus konfiguriert werden
-- `Gauge` unterstützt Segmente und optional einen steuerbaren Modus
+- `Gauge` unterstützt Segmente und optional einen steuerbaren Modus. Unter `Sub-Navigation` kannst du auch bei einer Gauge eine Dashboard-Seite oder einen Datenpunkt mit einer URL als Ziel hinterlegen. Bei einer steuerbaren Gauge hat das Navigationsziel beim Tippen Vorrang vor dem Regler.
 - `aWATTar` kennt in der aktuellen App zusätzlich eine Steueroption für die Mehrwertsteuer
+
+#### Mapping-Datenpunkt für die Wertanzeige
+
+Bei `Einzelwert`, `Text` und `Eigenen Wert schreiben` kannst du unter `Darstellung Wert` optional einen zweiten Datenpunkt als `Mapping-Datenpunkt` auswählen. Bei `Eigenen Wert schreiben` muss zusätzlich `Werte anzeigen` aktiviert sein, damit das Label auf der Kachel erscheint.
+
+Hinterlege im Mapping-Datenpunkt ein JSON-Objekt mit Wert und zugehörigem Label:
+
+```json
+{"0": "Aus", "1": "Ein", "2": "Automatik"}
+```
+
+Alternativ kannst du Wert und Label durch ein Komma trennen und pro Zeile ein Paar angeben:
+
+```text
+0,Aus
+1,Ein
+2,Automatik
+```
+
+Die Kachel sucht den aktuellen Wert vor der Formatierung im Mapping und zeigt bei einem Treffer das Label an. Fehlt ein Eintrag, greift die bisherige Anzeige. Änderungen am Mapping werden live übernommen. Beim Typ `Eigenen Wert schreiben` werden weiterhin die hinterlegten Werte gesendet.
 
 **Disclaimer:** die App wird laufend für die Wünsche der User erweitert, verzeih es bitte, wenn es mal Einstellungen gibt, die es noch nicht auf diese Hilfe-Seite geschafft haben. Nach bisheriger Erfahrung ist das ca. ständig so.
 
